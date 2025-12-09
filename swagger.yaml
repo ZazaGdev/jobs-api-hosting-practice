@@ -1,0 +1,115 @@
+openapi: 3.0.0
+info:
+  title: Jobs Api
+  version: 1.0.0
+  description: ""
+servers:
+  - url: "{{URL}}"
+
+paths:
+  /auth/register:
+    post:
+      summary: Register
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses: {}
+
+  /auth/login:
+    post:
+      summary: Login
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses: {}
+
+  /jobs:
+    post:
+      summary: Create Job
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company:
+                  type: string
+                position:
+                  type: string
+      security:
+        - BearerAuth: []
+      responses: {}
+
+    get:
+      summary: Get All User Jobs
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      responses: {}
+
+  /jobs/{id}:
+    patch:
+      summary: Update Job
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      responses: {}
+
+    delete:
+      summary: Delete Job
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      responses: {}
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
