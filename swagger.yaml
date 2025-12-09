@@ -10,7 +10,8 @@ paths:
   /auth/register:
     post:
       summary: Register
-      tags: []
+      tags:
+        - Auth
       requestBody:
         content:
           application/json:
@@ -19,12 +20,42 @@ paths:
               properties:
                 name:
                   type: string
-      responses: {}
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+              required:
+                - name
+                - email
+                - password
+              example:
+                name: John Doe
+                email: john@example.com
+                password: secret123
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                  token:
+                    type: string
+        "400":
+          description: Bad request
 
   /auth/login:
     post:
       summary: Login
-      tags: []
+      tags:
+        - Auth
       requestBody:
         content:
           application/json:
@@ -36,15 +67,124 @@ paths:
                   format: email
                 password:
                   type: string
-      responses: {}
+              required:
+                - email
+                - password
+              example:
+                email: john@example.com
+                password: secret123
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    type: object
+                  token:
+                    type: string
+        "400":
+          description: Bad request
+        "401":
+          description: Invalid credentials
 
   /jobs:
     post:
       summary: Create Job
-      tags: []
+      tags:
+        - Jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company:
+                  type: string
+                position:
+                  type: string
+              required:
+                - company
+                - position
+              example:
+                company: Google
+                position: Software Engineer
+      security:
+        - BearerAuth: []
+      responses:
+        "201":
+          description: Job created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job:
+                    type: object
+        "401":
+          description: Unauthorized
+
+    get:
+      summary: Get All User Jobs
+      tags:
+        - Jobs
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobs:
+                    type: array
+                    items:
+                      type: object
+                  count:
+                    type: integer
+        "401":
+          description: Unauthorized
+
+  /jobs/{id}:
+    get:
+      summary: Get Single Job
+      tags:
+        - Jobs
       parameters:
-        - name: Authorization
-          in: header
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Job found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job:
+                    type: object
+        "401":
+          description: Unauthorized
+        "404":
+          description: Job not found
+
+    patch:
+      summary: Update Job
+      tags:
+        - Jobs
+      parameters:
+        - name: id
+          in: path
+          required: true
           schema:
             type: string
       requestBody:
@@ -57,48 +197,31 @@ paths:
                   type: string
                 position:
                   type: string
+              example:
+                company: Microsoft
+                position: Senior Developer
       security:
         - BearerAuth: []
-      responses: {}
-
-    get:
-      summary: Get All User Jobs
-      tags: []
-      parameters:
-        - name: Authorization
-          in: header
-          schema:
-            type: string
-      security:
-        - BearerAuth: []
-      responses: {}
-
-  /jobs/{id}:
-    patch:
-      summary: Update Job
-      tags: []
-      parameters:
-        - name: Authorization
-          in: header
-          schema:
-            type: string
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      security:
-        - BearerAuth: []
-      responses: {}
+      responses:
+        "200":
+          description: Job updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job:
+                    type: object
+        "401":
+          description: Unauthorized
+        "404":
+          description: Job not found
 
     delete:
       summary: Delete Job
-      tags: []
+      tags:
+        - Jobs
       parameters:
-        - name: Authorization
-          in: header
-          schema:
-            type: string
         - name: id
           in: path
           required: true
@@ -106,7 +229,13 @@ paths:
             type: string
       security:
         - BearerAuth: []
-      responses: {}
+      responses:
+        "200":
+          description: Job deleted successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: Job not found
 
 components:
   securitySchemes:
